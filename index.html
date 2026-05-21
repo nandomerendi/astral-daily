@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astral Daily</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@700&display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 700;
+        }
+
+        .mystic-bg {
+            background: radial-gradient(circle at center, #1a1625 0%, #0f0c17 100%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .zodiac-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .zodiac-card:hover {
+            transform: translateY(-4px);
+            border-color: #E8D5B7;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            letter-spacing: -0.02em;
+        }
+
+        .recommendation-card {
+            transition: transform 0.2s ease;
+        }
+    </style>
+</head>
+<body class="mystic-bg text-white min-h-screen">
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-10">
+            <div>
+                <h1 class="text-4xl title-font tracking-tight">Astral Daily</h1>
+                <p class="text-white/60 text-sm mt-1">Conselhos cósmicos com bom humor</p>
+            </div>
+            <div id="header-actions" class="hidden">
+                <button onclick="changeSign()" 
+                        class="flex items-center gap-x-2 text-sm px-4 py-2 rounded-full border border-white/20 hover:bg-white/5 transition-colors">
+                    <i class="fa-solid fa-sync text-xs"></i>
+                    <span>Trocar signo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sign Selector -->
+        <div id="sign-selector" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl title-font mb-2">Qual é o seu signo?</h2>
+                <p class="text-white/70">Vou guardar no seu navegador pra não precisar perguntar sempre</p>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-3" id="signs-grid">
+                <!-- Signs will be injected by JS -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content" class="hidden">
+            <div class="mb-8">
+                <div class="flex items-center gap-x-3">
+                    <div>
+                        <p class="text-white/60 text-sm">Hoje é</p>
+                        <p id="current-date" class="text-xl font-medium"></p>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <p class="text-white/70">Olá, <span id="user-sign" class="font-semibold text-[#E8D5B7]"></span></p>
+                    <p class="text-2xl title-font mt-1" id="daily-greeting"></p>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="space-y-4">
+                <!-- Vestir -->
+                <div class="recommendation-card glass rounded-3xl p-6">
+                    <div class="flex items-center gap-x-3 mb-4">
+                        <i class="fa-solid fa-tshirt text-[#E8D5B7] text-xl"></i>
+                        <h3 class="font-semibold text-lg">O que vestir hoje</h3>
+                    </div>
+                    <p id="wear-recommendation" class="text-white/90 leading-relaxed"></p>
+                </div>
+
+                <!-- Comer -->
+                <div class="recommendation-card glass rounded-3xl p-6">
+                    <div class="flex items-center gap-x-3 mb-4">
+                        <i class="fa-solid fa-utensils text-[#E8D5B7] text-xl"></i>
+                        <h3 class="font-semibold text-lg">O que comer</h3>
+                    </div>
+                    <p id="food-recommendation" class="text-white/90 leading-relaxed"></p>
+                </div>
+
+                <!-- Energia do dia -->
+                <div class="recommendation-card glass rounded-3xl p-6">
+                    <div class="flex items-center gap-x-3 mb-4">
+                        <i class="fa-solid fa-bolt text-[#E8D5B7] text-xl"></i>
+                        <h3 class="font-semibold text-lg">Energia do dia</h3>
+                    </div>
+                    <p id="energy-recommendation" class="text-white/90 leading-relaxed"></p>
+                </div>
+
+                <!-- Conselho -->
+                <div class="recommendation-card glass rounded-3xl p-6">
+                    <div class="flex items-center gap-x-3 mb-4">
+                        <i class="fa-solid fa-comment-dots text-[#E8D5B7] text-xl"></i>
+                        <h3 class="font-semibold text-lg">Conselho astral</h3>
+                    </div>
+                    <p id="advice-recommendation" class="text-white/90 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <p class="text-xs text-white/50">* Recomendações geradas com base no seu signo e um pouco de bom humor cósmico</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function initTailwind() {
+            // Tailwind already loaded via CDN
+        }
+
+        const signs = [
+            { name: "Áries", emoji: "♈", key: "aries" },
+            { name: "Touro", emoji: "♉", key: "taurus" },
+            { name: "Gêmeos", emoji: "♊", key: "gemini" },
+            { name: "Câncer", emoji: "♋", key: "cancer" },
+            { name: "Leão", emoji: "♌", key: "leo" },
+            { name: "Virgem", emoji: "♍", key: "virgo" },
+            { name: "Libra", emoji: "♎", key: "libra" },
+            { name: "Escorpião", emoji: "♏", key: "scorpio" },
+            { name: "Sagitário", emoji: "♐", key: "sagittarius" },
+            { name: "Capricórnio", emoji: "♑", key: "capricorn" },
+            { name: "Aquário", emoji: "♒", key: "aquarius" },
+            { name: "Peixes", emoji: "♓", key: "pisces" }
+        ];
+
+        const recommendations = {
+            aries: {
+                wear: "Vermelho ou laranja vibrante. Algo que diga 'eu cheguei'. Evite cores muito suaves — hoje você merece atenção.",
+                food: "Comida apimentada ou com bastante tempero. Se der pra colocar pimenta, coloca. Seu fogo interno agradece.",
+                energy: "Alta energia, mas cuidado pra não explodir com quem não merece. Canalize isso em algo produtivo (ou em uma boa discussão).",
+                advice: "Hoje é dia de ser direto. Só tenta não ser direto demais a ponto de assustar as pessoas."
+            },
+            taurus: {
+                wear: "Tons terrosos, verde musgo ou bege. Priorize conforto com estilo. Você não é obrigado a sofrer por moda.",
+                food: "Algo reconfortante. Comida caseira, doce no final ou qualquer coisa que te faça sentir em casa.",
+                energy: "Mais estável que a maioria. Aproveite pra fazer coisas que exigem paciência (ou só descansar com consciência).",
+                advice: "Não force nada hoje. O que tem que acontecer vai acontecer no tempo certo. Relaxa um pouco."
+            },
+            gemini: {
+                wear: "Misture texturas e cores diferentes. Hoje combina com você testar algo novo no look.",
+                food: "Comida variada. Experimente algo que nunca provou. Evite comer a mesma coisa de sempre.",
+                energy: "Mente acelerada. Pode ter dificuldade de focar em uma coisa só. Use isso a seu favor.",
+                advice: "Tente terminar pelo menos uma coisa que começou. Só uma. Seu futuro eu vai te agradecer."
+            },
+            cancer: {
+                wear: "Cores suaves e tecidos confortáveis. Hoje é dia de priorizar sensação de segurança.",
+                food: "Comida que lembra casa ou infância. Se tiver sopa, comida da mãe ou algo reconfortante, vai de boa.",
+                energy: "Mais sensível que o normal. Proteja sua energia e evite ambientes muito agitados.",
+                advice: "Não guarde tudo pra si. Falar sobre o que está sentindo pode aliviar mais do que você imagina."
+            },
+            leo: {
+                wear: "Algo que te faça se sentir bonito(a). Dourado, amarelo ou qualquer coisa que chame atenção (de forma elegante).",
+                food: "Comida bonita. Apresentação importa hoje. Se puder comer num lugar legal, melhor ainda.",
+                energy: "Você está naturalmente carismático. Use isso, mas tenta não monopolizar todas as conversas.",
+                advice: "Hoje é um bom dia pra se permitir brilhar um pouco. Só não esquece de aplaudir os outros também."
+            },
+            virgo: {
+                wear: "Look limpo e bem cuidado. Tons neutros ou azul marinho. Organização visual conta pontos hoje.",
+                food: "Comida saudável ou bem preparada. Evite coisas muito pesadas ou bagunçadas.",
+                energy: "Mente analítica em alta. Ótimo dia pra resolver pendências e organizar a vida.",
+                advice: "Tenta não ser tão duro consigo mesmo. O que você fez hoje já foi suficiente."
+            },
+            libra: {
+                wear: "Equilíbrio entre conforto e estilo. Cores harmoniosas. Evite looks muito ousados ou muito básicos.",
+                food: "Comida bonita e bem apresentada. Compartilhar uma refeição com alguém pode ser gostoso hoje.",
+                energy: "Buscando harmonia. Pode ficar indeciso com coisas pequenas — tenta não travar por causa disso.",
+                advice: "Diz o que você realmente quer. Ser educado é legal, mas ser sincero também."
+            },
+            scorpio: {
+                wear: "Preto, vinho ou tons intensos. Algo com presença. Você já tem intensidade natural, use a seu favor.",
+                food: "Comida com sabor marcante. Evite coisas sem graça hoje.",
+                energy: "Intensa e observadora. Pode estar mais quieto que o normal — e tá tudo bem.",
+                advice: "Nem tudo precisa ser profundo hoje. Às vezes só deixar as coisas fluírem já é suficiente."
+            },
+            sagittarius: {
+                wear: "Algo confortável pra se movimentar. Cores alegres ou estampas diferentes.",
+                food: "Comida de outros países ou algo diferente do que você costuma comer.",
+                energy: "Vontade de fazer coisas novas. Aproveite pra quebrar a rotina de alguma forma.",
+                advice: "Hoje combina com honestidade direta. Só tenta não ser sincero demais a ponto de magoar."
+            },
+            capricorn: {
+                wear: "Look mais estruturado e profissional, mesmo que informal. Cores sóbrias funcionam bem.",
+                food: "Comida de qualidade. Prefira algo bem feito do que quantidade.",
+                energy: "Mais focado e determinado. Bom dia pra avançar em coisas importantes.",
+                advice: "Lembra de descansar também. Ser produtivo o tempo todo cansa até os capricornianos."
+            },
+            aquarius: {
+                wear: "Algo diferente do que você costuma usar. Experimente uma combinação nova.",
+                food: "Comida diferente, vegetariana, ou algo que desafie seu paladar.",
+                energy: "Mente inovadora. Ideias podem aparecer do nada hoje.",
+                advice: "Não precisa explicar todas as suas ideias pras pessoas. Algumas coisas só você entende mesmo."
+            },
+            pisces: {
+                wear: "Cores suaves, fluidas ou com brilho sutil. Priorize sensação de leveza.",
+                food: "Comida que te faz bem emocionalmente. Evite coisas muito pesadas.",
+                energy: "Mais sensível e imaginativo. Pode estar mais sonhador que o normal.",
+                advice: "Protege sua energia. Nem todo mundo merece acesso ao seu mundo interno hoje."
+            }
+        };
+
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
+        }
+
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+        function showSignSelector() {
+            document.getElementById('sign-selector').classList.remove('hidden');
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('header-actions').classList.add('hidden');
+
+            const grid = document.getElementById('signs-grid');
+            grid.innerHTML = '';
+
+            signs.forEach(sign => {
+                const div = document.createElement('div');
+                div.className = `zodiac-card glass rounded-2xl p-4 text-center cursor-pointer border border-white/10 hover:border-[#E8D5B7]`;
+                div.innerHTML = `
+                    <div class="text-3xl mb-2">${sign.emoji}</div>
+                    <div class="font-medium">${sign.name}</div>
+                `;
+                div.onclick = () => selectSign(sign.key, sign.name);
+                grid.appendChild(div);
+            });
+        }
+
+        function selectSign(key, name) {
+            setCookie('user_sign', key, 365);
+            setCookie('user_sign_name', name, 365);
+            showMainContent(key, name);
+        }
+
+        function showMainContent(signKey, signName) {
+            document.getElementById('sign-selector').classList.add('hidden');
+            document.getElementById('main-content').classList.remove('hidden');
+            document.getElementById('header-actions').classList.remove('hidden');
+
+            const date = new Date();
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = 
+                date.toLocaleDateString('pt-BR', options);
+
+            document.getElementById('user-sign').textContent = signName;
+
+            const rec = recommendations[signKey];
+            
+            document.getElementById('wear-recommendation').textContent = rec.wear;
+            document.getElementById('food-recommendation').textContent = rec.food;
+            document.getElementById('energy-recommendation').textContent = rec.energy;
+            document.getElementById('advice-recommendation').textContent = rec.advice;
+
+            const greetings = [
+                "O cosmos tá de bom humor hoje.",
+                "Vamos ver o que as estrelas têm pra te dizer.",
+                "Pronto pra receber conselhos questionáveis das estrelas?"
+            ];
+            document.getElementById('daily-greeting').textContent = 
+                greetings[Math.floor(Math.random() * greetings.length)];
+        }
+
+        function changeSign() {
+            if (confirm("Quer escolher outro signo?")) {
+                document.cookie = "user_sign=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                document.cookie = "user_sign_name=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                showSignSelector();
+            }
+        }
+
+        function init() {
+            initTailwind();
+
+            const savedSign = getCookie('user_sign');
+            const savedName = getCookie('user_sign_name');
+
+            if (savedSign && savedName) {
+                showMainContent(savedSign, savedName);
+            } else {
+                showSignSelector();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
